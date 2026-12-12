@@ -109,7 +109,11 @@ body.ended #hint{color:#fff;font-weight:700}
 <section class="card srow" aria-live="polite">
   <div class="sc"><small>最終得点</small><b id="score">0</b><span>点</span><small id="raw"></small></div>
   <div class="prize" id="prize"><big id="pz">―</big></div>
-  <div><div class="meter" id="meter"></div><p class="note" id="cells"></p><button type="button" id="babybtn" style="margin-top:4px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:.7rem;cursor:pointer">高学年（減点上限なし）</button></div>
+  <div><div class="meter" id="meter"></div><p class="note" id="cells"></p><div id="modebtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px">
+<button type="button" data-mode="2" style="padding:4px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:.7rem;cursor:pointer">高学年</button>
+<button type="button" data-mode="1" style="padding:4px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:.7rem;cursor:pointer">中学年</button>
+<button type="button" data-mode="0" style="padding:4px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:.7rem;cursor:pointer">幼児</button>
+</div></div>
 </section>
 <div class="grid" id="grid"></div>
 <p class="hint" id="stats">参加者 ―人　・　最高得点 ―点</p>
@@ -133,7 +137,7 @@ body.ended #hint{color:#fff;font-weight:700}
       <li>容量は10マスまで。超えた分は1マスにつき5点を減点します。減点前が8点未満のときは減点されず、8点以上のときは減点しても8点より下がりません。</li>
       <li>「＋4」は、避難生活にも役立つアウトドア用品のボーナスです。基本点に自動で加算されます。</li>
       <li>制限時間は、こどもは60秒、おとなは30秒です。</li>
-      <li>こども用（60秒）では、幼児・低学年・高学年を切り替えられます。幼児は減点なし、低学年は減点の上限が10点、高学年は減点の上限がありません。</li>
+      <li>こども用（60秒）では、幼児・中学年・高学年を切り替えられます。幼児は減点なし、中学年は減点の上限が10点、高学年は減点の上限がありません。</li>
       <li>最終得点が50点以上ならA賞、30点以上ならB賞、8点以上ならC賞です。8点未満は参加賞です。</li>
       <li>同じ的を複数倒したときは、くり返しタップすると個数が増えます（最大2個）。「−」で1つずつ減らせます。</li>
     </ul>
@@ -273,7 +277,7 @@ $("treset").onclick=function(){resetT(P[cur]);render()};
 Array.prototype.forEach.call(seg.children,function(b){
   b.onclick=function(){var p=P[cur];if(p.tid){return}p.lim=Number(b.getAttribute("data-s"));resetT(p);render()};
 });
-$("babybtn").onclick=function(){P[cur].mode=(P[cur].mode+1)%3;render()};
+Array.prototype.forEach.call($("modebtns").children,function(b){b.onclick=function(){P[cur].mode=Number(b.getAttribute("data-mode"));render()}});
 $("reset").onclick=function(){askRecord(function(){P[cur].sel={};render()})};
 function closeAll(){ov.className="mask";rov.className="mask"}
 $("rulebtn").onclick=function(){rov.className="mask on"};
