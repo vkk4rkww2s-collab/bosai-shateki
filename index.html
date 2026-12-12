@@ -281,9 +281,10 @@ ov.onclick=function(e){if(e.target===ov){closeAll()}};
 rov.onclick=function(e){if(e.target===rov){closeAll()}};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeAll()}});
 var pendingReset=null;
+function sigOf(r){return r.score+"|"+r.nm+"|"+r.names.join(",")}
 function askRecord(action){
   var r=calc(P[cur]);
-  if(!r.tot){action();return}
+  if(!r.tot||P[cur].recordedSig===sigOf(r)){action();return}
   pendingReset={action:action,result:r};
   $("cmsg").textContent="プレイヤー"+(cur+1)+"　"+r.score+"点（"+r.nm+"）を参加者として記録しますか？";
   $("cov").className="mask on";
@@ -297,7 +298,7 @@ $("cyes").onclick=function(){
   fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(pr.result.score)},prize:{stringValue:pr.result.nm},createdAt:{timestampValue:new Date().toISOString()}}})})
   .then(function(r){if(!r.ok)throw 0;return loadStats()})
   .catch(function(){})
-  .then(function(){btn.disabled=false;pr.action()});
+  .then(function(){P[cur].recordedSig=sigOf(pr.result);btn.disabled=false;pr.action()});
 };
 
 render();
@@ -323,7 +324,7 @@ $("rrecord").onclick=function(){
   btn.disabled=true;btn.textContent="記録中…";
   fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(lastResult.score)},prize:{stringValue:lastResult.nm},createdAt:{timestampValue:new Date().toISOString()}}})})
   .then(function(r){if(!r.ok)throw 0;return loadStats()})
-  .then(function(d){recorded=true;btn.textContent="記録しました";if(d)$("rrecordmsg").textContent="参加者 "+d.count+"人・最高得点 "+d.max+"点"})
+  .then(function(d){recorded=true;P[cur].recordedSig=sigOf(lastResult);btn.textContent="記録しました";if(d)$("rrecordmsg").textContent="参加者 "+d.count+"人・最高得点 "+d.max+"点"})
   .catch(function(){btn.disabled=false;btn.textContent="この結果を記録する";$("rrecordmsg").textContent="記録できませんでした。通信を確認してもう一度押してください"});
 };
 $("listbtn").onclick=function(){
