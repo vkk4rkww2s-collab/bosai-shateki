@@ -117,22 +117,34 @@ body.ended #hint{color:#fff;font-weight:700}
 <div class="bar">
   <button class="show" id="showres" type="button" disabled>結果を表示</button>
   <button class="reset" id="reset" type="button" style="background:var(--warn);color:#fff;border-color:var(--warn);font-weight:700">リセット</button>
-  <button class="reset" id="rulebtn" type="button">ルール</button>
+  <button class="reset" id="rulebtn" type="button">説明</button>
   <button class="reset" id="listbtn" type="button">参加者一覧</button>
 </div>
 </main>
 
 <div class="mask" id="rov" role="dialog" aria-modal="true" aria-label="採点ルール">
   <div class="sheet">
-    <h3>採点ルール</h3>
-    <ul>
+    <h3>説明</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+      <button type="button" id="tabrule" style="padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--accent);color:#fff;font-weight:700;cursor:pointer">ルール</button>
+      <button type="button" id="tabui" style="padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer">UI説明</button>
+    </div>
+    <ul id="rulelist">
       <li>容量は10マスまで。超えた分は1マスにつき5点を減点します。減点は最大20点までです。減点前が8点未満のときは減点されず、8点以上のときは減点しても8点より下がりません。</li>
       <li>「＋4」は、避難生活にも役立つアウトドア用品のボーナスです。基本点に自動で加算されます。</li>
       <li>制限時間は、こどもは60秒、おとなは30秒です。</li>
       <li>幼児用モードは、こども用（60秒）のときに使えます。ONにすると、容量を超えても減点されません。OFFのときは通常どおり減点されます。</li>
       <li>最終得点が50点以上ならA賞、30点以上ならB賞、8点以上ならC賞です。8点未満は参加賞です。</li>
       <li>同じ的を複数倒したときは、くり返しタップすると個数が増えます（最大3個）。「−」で1つずつ減らせます。</li>
-      <li>上のカードでプレイヤーを切り替えられます。プレイヤーは最大4人(P1〜P4)まで同時に記録できます。得点・選んだ的・タイマーはそれぞれ独立しています。</li>
+    </ul>
+    <ul id="uilist" style="display:none">
+      <li>プレイヤーは最大4人（P1〜P4）まで同時に計測できます。上のカードをタップすると切り替えられ、得点・選んだ的・タイマーはそれぞれ独立しています。</li>
+      <li>タイマーは、こども60秒・おとな30秒です。残り30秒で秒数が黄色になり、残り30秒・10秒・終了時に音が鳴ります。</li>
+      <li>的をタップすると倒した数が増えます（最大3個）。「−」で1つずつ減らせます。</li>
+      <li>「結果を表示」で結果を確認し、「この結果を記録する」で参加者として記録できます。</li>
+      <li>「リセット」を押すと、記録するか確認してから選択が消えます。</li>
+      <li>「参加者一覧」で、記録した参加者の順位・得点・賞を見られます。</li>
+      <li>右上の太陽・月のアイコンで、ライトモードとダークモードを切り替えられます。</li>
     </ul>
     <div class="btns" style="grid-template-columns:1fr"><button type="button" class="pri" id="rulex">閉じる</button></div>
   </div>
@@ -264,6 +276,9 @@ $("babybtn").onclick=function(){P[cur].baby=!P[cur].baby;render()};
 $("reset").onclick=function(){askRecord(function(){P[cur].sel={};render()})};
 function closeAll(){ov.className="mask";rov.className="mask"}
 $("rulebtn").onclick=function(){rov.className="mask on"};
+
+$("tabrule").onclick=function(){$("rulelist").style.display="";$("uilist").style.display="none";$("tabrule").style.background="var(--accent)";$("tabrule").style.color="#fff";$("tabui").style.background="transparent";$("tabui").style.color=""};
+$("tabui").onclick=function(){$("rulelist").style.display="none";$("uilist").style.display="";$("tabui").style.background="var(--accent)";$("tabui").style.color="#fff";$("tabrule").style.background="transparent";$("tabrule").style.color=""};
 $("rulex").onclick=closeAll;
 rb.onclick=function(){
   var r=calc(P[cur]);if(!r.tot){return}
