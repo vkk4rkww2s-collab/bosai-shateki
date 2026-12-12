@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>防災しゃてき｜採点アプリ</title>
+<meta name="claude:search" content="防災しゃてきの採点アプリ。スマートフォンの1画面に収まる作りで、最大4人のプレイヤーを同時に管理し、倒した的をタップして得点と持ち出し袋の容量を自動計算します。こども60秒・おとな30秒のタイマー、50点以上でA賞、30点以上でB賞、8点以上でC賞。深い緑のカード型デザインです。">
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#163c32;--sub:#4d6b61;--line:#d5e3dc;--accent:#1f7a5c;--on:#e3f4ea;--warn:#c4572b;--gold:#e0a400;--silver:#6d8fa8;--bronze:#b8743a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f1a;--card:#17302a;--ink:#e6f3ec;--sub:#9fbfb2;--line:#27483f;--accent:#4cc79b;--on:#1f4a3b;--warn:#ff9467;--gold:#f2c230;--silver:#9ebdd2;--bronze:#d99a62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1f1a;--card:#17302a;--ink:#e6f3ec;--sub:#9fbfb2;--line:#27483f;--accent:#4cc79b;--on:#1f4a3b;--warn:#ff9467;--gold:#f2c230;--silver:#9ebdd2;--bronze:#d99a62;color-scheme:dark}
+*{box-sizing:border-box}
+html{height:100%;height:100dvh}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.35}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:13}
+button{font:inherit;color:inherit}
+main{height:100%;max-width:560px;margin:0 auto;padding:6px 10px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:none}
+.pl{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:3px 2px;min-width:0;text-align:center;cursor:pointer}
+.pl.on{border-color:var(--accent);background:var(--on)}
+.pl small{display:inline;margin-right:3px;font-size:.66rem;font-weight:700;color:var(--sub)}
+.pl .r2{display:flex;justify-content:center;align-items:center;gap:3px;white-space:nowrap;margin-top:1px}
+.pl .r1{white-space:nowrap}
+.pl b{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.pl span{font-size:.7rem}
+.pl i{font-style:normal;margin-left:0;font-size:.68rem;font-weight:700;padding:0 6px;border-radius:999px;border:1px dashed var(--line);color:var(--sub)}
+.pl i.a{background:var(--gold);color:#3b2a00;border:1px solid var(--gold)}
+.pl i.b{background:var(--silver);color:#0d2230;border:1px solid var(--silver)}
+.pl i.c{background:var(--bronze);color:#2b1500;border:1px solid var(--bronze)}
+.pl em{font-style:normal;font-weight:700;margin-left:0;font-size:.85rem;font-variant-numeric:tabular-nums}
+.pl.warn em{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px;flex:none}
+.trow{display:flex;align-items:center;gap:6px}
+.seg{display:flex;gap:4px}
+.seg button{padding:6px 7px;border-radius:9px;border:2px solid var(--line);background:transparent;font-size:.72rem;cursor:pointer;line-height:1.15}
+.seg button.on{background:var(--on);border-color:var(--accent);font-weight:700}
+.seg button:disabled{opacity:.6;cursor:default}
+.clock{flex:1;text-align:center;font-size:1.9rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.clock.low,.clock.end{color:var(--warn)}
+.clock.end{font-size:1.2rem}
+.show{padding:9px 10px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:.85rem;cursor:pointer}
+.show:disabled{opacity:.35;cursor:default}
+.reset{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:.8rem;cursor:pointer}
+.srow{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px}
+.sc small{display:block;font-size:.62rem;color:var(--sub)}
+.sc b{font-size:2.1rem;line-height:1}
+.sc span{font-size:.8rem}
+.prize{min-width:62px;text-align:center;border-radius:12px;padding:6px 8px;font-weight:700;border:2px dashed var(--line);color:var(--sub)}
+.prize.a{background:var(--gold);color:#3b2a00;border:2px solid var(--gold)}
+.prize.b{background:var(--silver);color:#0d2230;border:2px solid var(--silver)}
+.prize.c{background:var(--bronze);color:#2b1500;border:2px solid var(--bronze)}
+.prize big{font-size:1.2rem}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-bottom:3px}
+.meter i{height:8px;border-radius:3px;background:var(--line)}
+.meter i.f{background:var(--accent)}
+.note{font-size:.66rem;color:var(--sub);margin:0;line-height:1.25}
+.note.over{color:var(--warn);font-weight:600}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(54px,1fr);gap:6px}
+.w{position:relative;min-height:0}
+.t{width:100%;height:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:11px;padding:4px 6px;cursor:pointer;overflow:hidden}
+.t[aria-pressed="true"]{background:var(--on);border-color:var(--accent)}
+.t .n{display:block;font-weight:700;font-size:.72rem;line-height:1.2}
+.t .m{display:block;font-size:.66rem;color:var(--sub);margin-top:1px}
+.minus{display:none;position:absolute;right:4px;bottom:4px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1rem;line-height:1;cursor:pointer;padding:0}
+.cnt{position:absolute;right:7px;top:3px;font-weight:700;font-size:.9rem;color:var(--accent);pointer-events:none}
+.hint{flex:none;margin:0;text-align:center;font-size:.7rem;color:var(--sub);min-height:1.1em}
+.bar{flex:none;display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:6px}
+.bar .show,.bar .reset{padding:11px 6px;font-size:.85rem}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px);z-index:20}
+.mask.on{display:flex}
+body.ended,body.ended::before{background:#b8431a}
+body.ended #hint{color:#fff;font-weight:700}
+.pl.done{background:var(--warn);border-color:var(--warn);color:#fff}
+.pl.done small,.pl.done em,.pl.done span{color:#fff}
+@keyframes tpulse{50%{transform:scale(1.12)}}
+.clock.end{background:var(--warn);color:#fff;border-radius:10px;padding:6px 0;animation:tpulse .6s ease-in-out 5}
+@media (prefers-reduced-motion:reduce){.clock.end{animation:none}}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 6px;text-align:center;font-size:1rem;color:var(--sub)}
+.sheet ul{margin:0;padding-left:1.2em;font-size:.88rem;color:var(--sub)}
+.sheet li{margin:5px 0}
+.big{text-align:center;border-radius:18px;padding:16px;margin:10px 0 14px}
+.big.a{background:var(--gold);color:#3b2a00}
+.big.b{background:var(--silver);color:#0d2230}
+.big.n{background:var(--line);color:var(--ink)}
+.big.c{background:var(--bronze);color:#2b1500}
+.big b{display:block;font-size:3rem;line-height:1.1}
+.big span{font-size:1.1rem;font-weight:700}
+.rows div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.rows .neg{color:var(--warn)}
+.rows .fin{font-weight:700;font-size:1.05rem;border-bottom:0}
+.items{margin:12px 0 4px;font-size:.85rem;color:var(--sub)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btns button{padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.btns .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div class="hud" id="hud"></div>
+<section class="card trow">
+  <div class="seg" id="seg"><button type="button" data-s="60">こども<br>60秒</button><button type="button" data-s="30">おとな<br>30秒</button></div>
+  <div class="clock" id="clock">60</div>
+  <button class="show" id="tstart" type="button">スタート</button>
+  <button class="reset" id="treset" type="button">リセット</button>
+</section>
+<section class="card srow" aria-live="polite">
+  <div class="sc"><small>最終得点</small><b id="score">0</b><span>点</span><small id="raw"></small></div>
+  <div class="prize" id="prize"><big id="pz">―</big></div>
+  <div><div class="meter" id="meter"></div><p class="note" id="cells"></p></div>
+</section>
+<div class="grid" id="grid"></div>
+<p class="hint" id="hint">的をタップして、倒した数を記録しよう</p>
+<div class="bar">
+  <button class="show" id="showres" type="button" disabled>結果を表示</button>
+  <button class="reset" id="reset" type="button">選択リセット</button>
+  <button class="reset" id="rulebtn" type="button">ルール</button>
+</div>
+</main>
+
+<div class="mask" id="rov" role="dialog" aria-modal="true" aria-label="採点ルール">
+  <div class="sheet">
+    <h3>採点ルール</h3>
+    <ul>
+      <li>容量は10マスまで。超えた分は1マスにつき5点を減点します。減点は最大20点までです。減点前が8点未満のときは減点されず、8点以上のときは減点しても8点より下がりません。</li>
+      <li>「＋4」は、避難生活にも役立つアウトドア用品のボーナスです。基本点に自動で加算されます。</li>
+      <li>制限時間は、こどもは60秒、おとなは30秒です。</li>
+      <li>最終得点が50点以上ならA賞、30点以上ならB賞、8点以上ならC賞です。8点未満は参加賞です。</li>
+      <li>同じ的を複数倒したときは、くり返しタップすると個数が増えます（最大9個）。「−」で1つずつ減らせます。</li>
+      <li>上のカードでプレイヤーを切り替えられます。プレイヤーは最大4人(P1〜P4)まで同時に記録できます。得点・選んだ的・タイマーはそれぞれ独立しています。</li>
+    </ul>
+    <div class="btns" style="grid-template-columns:1fr"><button type="button" class="pri" id="rulex">閉じる</button></div>
+  </div>
+</div>
+<div class="mask" id="ov" role="dialog" aria-modal="true" aria-label="結果発表">
+  <div class="sheet">
+    <h3 id="rt">結果発表</h3>
+    <div class="big" id="rbig"></div>
+    <div class="rows" id="rrows"></div>
+    <p class="items" id="ritems"></p>
+    <div class="btns"><button type="button" id="rclose">閉じる</button><button type="button" class="pri" id="ragain">もう一度あそぶ</button></div>
+  </div>
+</div>
+
+<script>
+var TARGETS=[
+ {name:"✨ アルミホイル",pts:5,cells:1,bonus:4,why:"調理や食器の汚れ防止に使える"},
+ {name:"🧸 おもちゃ",pts:2,cells:2,bonus:0,why:"子どもの気分転換になる"},
+ {name:"🔦 懐中電灯",pts:7,cells:1,bonus:0,why:"停電時に足元を照らせる"},
+ {name:"🔥 カセットコンロ",pts:4,cells:3,bonus:4,why:"停電時でも調理できる"},
+ {name:"💴 貴重品",pts:8,cells:1,bonus:0,why:"現金や身分証は避難先でも役立つ"},
+ {name:"🏥 救急箱",pts:7,cells:2,bonus:0,why:"けがの応急手当に使える"},
+ {name:"🍳 クッカー",pts:5,cells:2,bonus:4,why:"お湯を沸かしたり調理したりできる"},
+ {name:"🚽 携帯トイレ",pts:10,cells:1,bonus:0,why:"断水してもトイレに使える"},
+ {name:"🍰 ケーキ",pts:0,cells:1,bonus:0,why:"日持ちせず、持ち運びにくい"},
+ {name:"💊 常備薬",pts:8,cells:1,bonus:0,why:"避難先でも普段の薬が必要"},
+ {name:"🎣 釣り竿",pts:0,cells:5,bonus:0,why:"かさばり、避難直後は出番が少ない"},
+ {name:"🛌 寝袋",pts:5,cells:3,bonus:4,why:"寝るときや毛布代わりに使える"},
+ {name:"🧻 ペーパー類",pts:5,cells:2,bonus:0,why:"汚れを拭いて清潔を保てる"},
+ {name:"🔋 モバイルバッテリー",pts:6,cells:1,bonus:0,why:"停電時にスマホを充電できる"},
+ {name:"📻 ラジオ",pts:6,cells:2,bonus:0,why:"災害時の情報を受け取れる"}
+];
+var CAP=10,PEN=5,MAXPEN=20,BORDER=50,BORDER_B=30,BORDER_C=8,FLOOR=BORDER_C,cur=0;
+function $(id){return document.getElementById(id)}
+function mk(){return{sel:{},lim:60,left:60000,end:0,tid:null}}
+var P=[mk(),mk(),mk(),mk()];
+function calc(p){
+  var r={base:0,bon:0,cells:0,tot:0,names:[]};
+  TARGETS.forEach(function(t,i){var c=p.sel[i]||0;if(c){r.base+=t.pts*c;r.bon+=t.bonus*c;r.cells+=t.cells*c;r.tot+=c;r.names.push(t.name+(c>1?"×"+c:""))}});
+  r.raw=r.base+r.bon;r.over=Math.max(0,r.cells-CAP);r.pen=Math.min(MAXPEN,r.over*PEN);
+  r.score=Math.max(Math.min(r.raw,FLOOR),r.raw-r.pen);r.pen=r.raw-r.score;r.a=r.score>=BORDER;r.k=r.a?"a":(r.score>=BORDER_B?"b":(r.score>=BORDER_C?"c":"n"));r.nm=r.k==="n"?"参加賞":r.k.toUpperCase()+"賞";return r;
+}
+function secs(p){return p.left<=0?0:Math.ceil(p.left/1000)}
+function warn(p){return p.left<=0||(p.tid&&p.left<=10000)}
+var hud=$("hud"),grid=$("grid"),meter=$("meter"),seg=$("seg"),ts=$("tstart"),rb=$("showres"),ov=$("ov"),rov=$("rov");
+[0,1,2,3].forEach(function(k){
+  var b=document.createElement("button");b.type="button";b.className="pl";
+  b.innerHTML='<div class="r1"><small class="lb"></small><b class="hs">0</b><span>点</span></div><div class="r2"><i class="hp">―</i><em class="hc">60</em><span>秒</span></div>';
+  b.onclick=function(){cur=k;render()};hud.appendChild(b);
+});
+for(var q=0;q<CAP;q++){meter.appendChild(document.createElement("i"))}
+TARGETS.forEach(function(t,i){
+  var w=document.createElement("div");w.className="w";
+  var b=document.createElement("button");b.type="button";b.className="t";b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="n">'+t.name+'</span><span class="m">'+t.pts+(t.bonus?'＋'+t.bonus:'')+'点／'+t.cells+'マス</span>';
+  b.onclick=function(){var s=P[cur].sel;s[i]=Math.min(9,(s[i]||0)+1);$("hint").textContent=t.name+"：" +t.why;render()};
+  var mb=document.createElement("button");mb.type="button";mb.className="minus";mb.textContent="−";mb.setAttribute("aria-label",t.name+"を1つ減らす");
+  mb.onclick=function(){var s=P[cur].sel;if(s[i]){s[i]--;render()}};
+  var cb=document.createElement("span");cb.className="cnt";
+  w.appendChild(b);w.appendChild(mb);w.appendChild(cb);grid.appendChild(w);
+});
+function render(){
+  var p=P[cur],r=calc(p);
+  Array.prototype.forEach.call(hud.children,function(h,k){
+    var rr=calc(P[k]),hp=h.querySelector(".hp");
+    h.className="pl"+(k===cur?" on":"")+(warn(P[k])?" warn":"")+(P[k].left<=0?" done":"");
+    h.querySelector(".lb").textContent="P"+(k+1);h.title="プレイヤー"+(k+1)+"　減点前 "+rr.raw+"点";
+    h.querySelector(".hs").textContent=rr.score;
+    hp.textContent=rr.tot?rr.nm:"―";hp.className="hp"+(rr.tot?" "+rr.k:"");
+    h.querySelector(".hc").textContent=secs(P[k]);
+  });
+  $("score").textContent=r.score;
+  $("raw").textContent="減点前 "+r.raw+"点";
+  $("cells").textContent="使用マス数 "+r.cells+" / "+CAP+(r.over?"　超過 "+r.over+"マス（−"+r.pen+"点）":"");
+  $("cells").className="note"+(r.over?" over":"");
+  Array.prototype.forEach.call(meter.children,function(m,k){m.className=k<Math.min(r.cells,CAP)?"f":""});
+  var pr=$("prize");
+  if(!r.tot){pr.className="prize";$("pz").textContent="―"}
+  else{pr.className="prize "+r.k;$("pz").textContent=r.nm}
+  Array.prototype.forEach.call(grid.children,function(w,i){
+    var c=p.sel[i]||0;w.firstChild.setAttribute("aria-pressed",c?"true":"false");
+    w.querySelector(".cnt").textContent=c?"×"+c:"";w.querySelector(".minus").style.display=c?"block":"none";
+  });
+  document.body.className=p.left<=0?"ended":"";var ck=$("clock");
+  if(p.left<=0){ck.textContent="終了！";ck.className="clock end"}
+  else{ck.textContent=secs(p);ck.className="clock"+(warn(p)?" low":"")}
+  Array.prototype.forEach.call(seg.children,function(b){b.className=(Number(b.getAttribute("data-s"))===p.lim)?"on":"";b.disabled=!!p.tid});
+  ts.textContent=p.tid?"ストップ":((p.left>0&&p.left<p.lim*1000)?"つづける":"スタート");
+  rb.disabled=(r.tot===0);
+}
+function beep(p){
+  try{var C=window.AudioContext||window.webkitAudioContext,a=new C(),t=a.currentTime;
+    [[880,0,.25],[880,.4,.25],[880,.8,.25],[1175,1.2,.9]].forEach(function(n){var o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=n[0];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,t+n[1]);g.gain.setValueAtTime(0,t+n[1]+n[2]);o.start(t+n[1]);o.stop(t+n[1]+n[2]+.05)})}catch(e){}
+  try{if(navigator.vibrate){navigator.vibrate([400,150,400,150,400,150,800])}}catch(e){}
+}
+function stopT(p){if(p.tid){clearInterval(p.tid);p.tid=null}}
+function resetT(p){stopT(p);p.left=p.lim*1000}
+ts.onclick=function(){
+  var p=P[cur];
+  if(p.tid){stopT(p);p.left=Math.max(0,p.end-Date.now())}
+  else{
+    if(p.left<=0){p.left=p.lim*1000}
+    p.end=Date.now()+p.left;
+    p.tid=setInterval(function(){p.left=p.end-Date.now();if(p.left<=0){p.left=0;stopT(p);beep(p)}render()},100);
+  }
+  render();
+};
+$("treset").onclick=function(){resetT(P[cur]);render()};
+Array.prototype.forEach.call(seg.children,function(b){
+  b.onclick=function(){var p=P[cur];if(p.tid){return}p.lim=Number(b.getAttribute("data-s"));resetT(p);render()};
+});
+$("reset").onclick=function(){P[cur].sel={};render()};
+function closeAll(){ov.className="mask";rov.className="mask"}
+$("rulebtn").onclick=function(){rov.className="mask on"};
+$("rulex").onclick=closeAll;
+rb.onclick=function(){
+  var r=calc(P[cur]);if(!r.tot){return}
+  $("rt").textContent="プレイヤー"+(cur+1)+" 結果発表";
+  $("rbig").className="big "+r.k;
+  $("rbig").innerHTML="<span>"+r.nm+"</span><b>"+r.score+"点</b>";
+  $("rrows").innerHTML=
+    "<div><span>基本点の合計</span><span>"+r.base+"点</span></div>"+
+    "<div><span>＋4ボーナス</span><span>＋"+r.bon+"点</span></div>"+
+    "<div><span>減点前の得点</span><span>"+r.raw+"点</span></div>"+
+    "<div><span>使用マス数</span><span>"+r.cells+" / "+CAP+"マス</span></div>"+
+    "<div class=\"neg\"><span>容量超過の減点</span><span>−"+r.pen+"点</span></div>"+
+    "<div class=\"fin\"><span>最終得点</span><span>"+r.score+"点</span></div>";
+  $("ritems").textContent="倒した的（"+r.tot+"個）: "+r.names.join("、");
+  ov.className="mask on";
+};
+$("rclose").onclick=closeAll;
+$("ragain").onclick=function(){P[cur].sel={};resetT(P[cur]);closeAll();render()};
+ov.onclick=function(e){if(e.target===ov){closeAll()}};
+rov.onclick=function(e){if(e.target===rov){closeAll()}};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeAll()}});
+render();
+</script>
+</body>
+</html>
