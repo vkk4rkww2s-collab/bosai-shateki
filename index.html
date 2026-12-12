@@ -130,7 +130,7 @@ body.ended #hint{color:#fff;font-weight:700}
       <button type="button" id="tabui" style="padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer">アプリ説明</button>
     </div>
     <ul id="rulelist">
-      <li>容量は10マスまで。超えた分は1マスにつき5点を減点します。減点は最大20点までです。減点前が8点未満のときは減点されず、8点以上のときは減点しても8点より下がりません。</li>
+      <li>容量は10マスまで。超えた分は1マスにつき5点を減点します。減点前が8点未満のときは減点されず、8点以上のときは減点しても8点より下がりません。</li>
       <li>「＋4」は、避難生活にも役立つアウトドア用品のボーナスです。基本点に自動で加算されます。</li>
       <li>制限時間は、こどもは60秒、おとなは30秒です。</li>
       <li>幼児用モードは、こども用（60秒）のときに使えます。ONにすると、容量を超えても減点されません。OFFのときは通常どおり減点されます。</li>
@@ -200,7 +200,7 @@ var P=[mk(),mk(),mk(),mk()];
 function calc(p){
   var r={base:0,bon:0,cells:0,tot:0,names:[]};
   TARGETS.forEach(function(t,i){var c=p.sel[i]||0;if(c){r.base+=t.pts*c;r.bon+=t.bonus*c;r.cells+=t.cells*c;r.tot+=c;r.names.push(t.name+(c>1?"×"+c:""))}});
-  r.raw=r.base+r.bon;r.over=Math.max(0,r.cells-CAP);r.pen=(p.baby&&p.lim===60)?0:Math.min(MAXPEN,r.over*PEN);
+  r.raw=r.base+r.bon;r.over=Math.max(0,r.cells-CAP);r.pen=(p.baby&&p.lim===60)?0:r.over*PEN;
   r.score=Math.max(Math.min(r.raw,FLOOR),r.raw-r.pen);r.pen=r.raw-r.score;r.a=r.score>=BORDER;r.k=r.a?"a":(r.score>=BORDER_B?"b":(r.score>=BORDER_C?"c":"n"));r.nm=r.k==="n"?"参加賞":r.k.toUpperCase()+"賞";return r;
 }
 function secs(p){return p.left<=0?0:Math.ceil(p.left/1000)}
