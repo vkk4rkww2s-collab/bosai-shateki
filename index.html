@@ -110,6 +110,7 @@ body.ended #hint{color:#fff;font-weight:700}
   <div><div class="meter" id="meter"></div><p class="note" id="cells"></p></div>
 </section>
 <div class="grid" id="grid"></div>
+<p class="hint" id="stats">参加者 ―人　・　最高得点 ―点</p>
 <p class="hint" id="hint">的をタップして、倒した数を記録しよう</p>
 <div class="bar">
   <button class="show" id="showres" type="button" disabled>結果を表示</button>
@@ -138,7 +139,7 @@ body.ended #hint{color:#fff;font-weight:700}
     <div class="big" id="rbig"></div>
     <div class="rows" id="rrows"></div>
     <p class="items" id="ritems"></p>
-    <div class="btns"><button type="button" id="rclose">閉じる</button><button type="button" class="pri" id="ragain">もう一度あそぶ</button></div>
+    <div class="btns" style="grid-template-columns:1fr"><button type="button" class="pri" id="rrecord">この結果を記録する</button></div><p class="items" id="rrecordmsg"></p><div class="btns"><button type="button" id="rclose">閉じる</button><button type="button" class="pri" id="ragain">もう一度あそぶ</button></div>
   </div>
 </div>
 
@@ -256,7 +257,7 @@ rb.onclick=function(){
     "<div class=\"neg\"><span>容量超過の減点</span><span>−"+r.pen+"点</span></div>"+
     "<div class=\"fin\"><span>最終得点</span><span>"+r.score+"点</span></div>";
   $("ritems").textContent="倒した的（"+r.tot+"個）: "+r.names.join("、");
-  ov.className="mask on";
+  lastResult=r;recorded=false;$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
 };
 $("rclose").onclick=closeAll;
 $("ragain").onclick=function(){P[cur].sel={};resetT(P[cur]);closeAll();render()};
@@ -264,6 +265,32 @@ ov.onclick=function(e){if(e.target===ov){closeAll()}};
 rov.onclick=function(e){if(e.target===rov){closeAll()}};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeAll()}});
 render();
+
+// ===== Firebase設定（悠月さんのプロジェクトの値を入れる）=====
+var FIREBASE_PROJECT_ID="bousai-syateki"; // 例: bosai-shateki-xxxxx
+var FIREBASE_API_KEY="AIzaSyCG9YlKzR7Nb4P1YXbateZ1P-I0DaOevL8";    // ウェブアプリ登録時に表示されるapiKey
+var lastResult=null,recorded=false;
+function fsUrl(){return "https://firestore.googleapis.com/v1/projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents/scores?key="+FIREBASE_API_KEY}
+function showStats(count,max){$("stats").textContent="参加者 "+count+"人　・　最高得点 "+max+"点"}
+function loadStats(){
+  if(!FIREBASE_PROJECT_ID||!FIREBASE_API_KEY){return Promise.resolve(null)}
+  return fetch(fsUrl()+"&pageSize=1000").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    var docs=d.documents||[],max=0;
+    docs.forEach(function(doc){var v=doc.fields&&doc.fields.score;var s=v?Number(v.integerValue||v.doubleValue||0):0;if(s>max)max=s});
+    showStats(docs.length,max);return{count:docs.length,max:max};
+  }).catch(function(){return null});
+}
+$("rrecord").onclick=function(){
+  if(!lastResult||recorded)return;
+  var btn=$("rrecord");
+  if(!FIREBASE_PROJECT_ID||!FIREBASE_API_KEY){$("rrecordmsg").textContent="記録先の設定がまだです";return}
+  btn.disabled=true;btn.textContent="記録中…";
+  fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(lastResult.score)},prize:{stringValue:lastResult.nm},createdAt:{timestampValue:new Date().toISOString()}}})})
+  .then(function(r){if(!r.ok)throw 0;return loadStats()})
+  .then(function(d){recorded=true;btn.textContent="記録しました";if(d)$("rrecordmsg").textContent="参加者 "+d.count+"人・最高得点 "+d.max+"点"})
+  .catch(function(){btn.disabled=false;btn.textContent="この結果を記録する";$("rrecordmsg").textContent="記録できませんでした。通信を確認してもう一度押してください"});
+};
+loadStats();
 </script>
 </body>
 </html>
