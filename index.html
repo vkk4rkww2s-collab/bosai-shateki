@@ -139,7 +139,7 @@ body.ended #hint{color:#fff;font-weight:700}
     </ul>
     <ul id="uilist" style="display:none">
       <li>プレイヤーは最大4人（P1〜P4）まで同時に計測できます。上のカードをタップすると切り替えられ、得点・選んだ的・タイマーはそれぞれ独立しています。</li>
-      <li>タイマーは、こども60秒・おとな30秒です。残り30秒で秒数が黄色になり、残り30秒・10秒・終了時に音が鳴ります。</li>
+      <li>タイマーは、こども60秒・おとな30秒です。残り30秒で秒数が黄色になり、</li>
       <li>的をタップすると倒した数が増えます（最大3個）。「−」で1つずつ減らせます。</li>
       <li>「結果を表示」で結果を確認し、「この結果を記録する」で参加者として記録できます。</li>
       <li>「リセット」を押すと、記録するか確認してから選択が消えます。</li>
@@ -252,7 +252,7 @@ function render(){
   rb.disabled=(r.tot===0);var bb=$("babybtn");bb.style.display=p.lim===60?"":"none";bb.textContent=p.baby?"幼児用モード ON（減点なし）":"幼児用モード OFF（減点あり）";bb.style.background=p.baby?"var(--accent)":"transparent";bb.style.color=p.baby?"#fff":"";
 }
 function shortBeep(freq){try{var C=window.AudioContext||window.webkitAudioContext,a=new C(),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=freq||880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime);g.gain.setValueAtTime(0,a.currentTime+.3);o.start();o.stop(a.currentTime+.35)}catch(e){}}
-function beep(p){
+function {
   try{var C=window.AudioContext||window.webkitAudioContext,a=new C(),t=a.currentTime;
     [[880,0,.25],[880,.4,.25],[880,.8,.25],[1175,1.2,.9]].forEach(function(n){var o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=n[0];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,t+n[1]);g.gain.setValueAtTime(0,t+n[1]+n[2]);o.start(t+n[1]);o.stop(t+n[1]+n[2]+.05)})}catch(e){}
   try{if(navigator.vibrate){navigator.vibrate([400,150,400,150,400,150,800])}}catch(e){}
@@ -265,7 +265,7 @@ ts.onclick=function(){
   else{
     if(p.left<=0){p.left=p.lim*1000;p.snd30=false;p.snd10=false}
     p.end=Date.now()+p.left;
-    p.tid=setInterval(function(){p.left=p.end-Date.now();if(p.lim===60&&!p.snd30&&p.left<=30000&&p.left>0){p.snd30=true;shortBeep(880)}if(!p.snd10&&p.left<=10000&&p.left>0){p.snd10=true;shortBeep(1175)}if(p.left<=0){p.left=0;stopT(p);beep(p)}render()},100);
+    p.tid=setInterval(function(){p.left=p.end-Date.now();if(p.lim===60&&!p.snd30&&p.left<=30000&&p.left>0){p.snd30=true;}if(!p.snd10&&p.left<=10000&&p.left>0){p.snd10=true;}if(p.left<=0){p.left=0;stopT(p);}render()},100);
   }
   render();
 };
