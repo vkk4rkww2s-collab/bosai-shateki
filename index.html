@@ -182,7 +182,7 @@ var TARGETS=[
 ];
 var CAP=10,PEN=5,MAXPEN=20,BORDER=50,BORDER_B=30,BORDER_C=8,FLOOR=BORDER_C,cur=0;
 function $(id){return document.getElementById(id)}
-function mk(){return{sel:{},lim:60,left:60000,end:0,tid:null,baby:false}}
+function mk(){return{sel:{},lim:60,left:60000,end:0,tid:null,baby:false,snd30:false,snd10:false}}
 var P=[mk(),mk(),mk(),mk()];
 function calc(p){
   var r={base:0,bon:0,cells:0,tot:0,names:[]};
@@ -238,20 +238,21 @@ function render(){
   ts.textContent=p.tid?"ストップ":((p.left>0&&p.left<p.lim*1000)?"つづける":"スタート");
   rb.disabled=(r.tot===0);var bb=$("babybtn");bb.style.display=p.lim===60?"":"none";bb.textContent=p.baby?"幼児用モード ON（減点なし）":"幼児用モード OFF（減点あり）";bb.style.background=p.baby?"var(--accent)":"transparent";bb.style.color=p.baby?"#fff":"";
 }
+function shortBeep(freq){try{var C=window.AudioContext||window.webkitAudioContext,a=new C(),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=freq||880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime);g.gain.setValueAtTime(0,a.currentTime+.3);o.start();o.stop(a.currentTime+.35)}catch(e){}}
 function beep(p){
   try{var C=window.AudioContext||window.webkitAudioContext,a=new C(),t=a.currentTime;
     [[880,0,.25],[880,.4,.25],[880,.8,.25],[1175,1.2,.9]].forEach(function(n){var o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=n[0];o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,t+n[1]);g.gain.setValueAtTime(0,t+n[1]+n[2]);o.start(t+n[1]);o.stop(t+n[1]+n[2]+.05)})}catch(e){}
   try{if(navigator.vibrate){navigator.vibrate([400,150,400,150,400,150,800])}}catch(e){}
 }
 function stopT(p){if(p.tid){clearInterval(p.tid);p.tid=null}}
-function resetT(p){stopT(p);p.left=p.lim*1000}
+function resetT(p){stopT(p);p.left=p.lim*1000;p.snd30=false;p.snd10=false}
 ts.onclick=function(){
   var p=P[cur];
   if(p.tid){stopT(p);p.left=Math.max(0,p.end-Date.now())}
   else{
-    if(p.left<=0){p.left=p.lim*1000}
+    if(p.left<=0){p.left=p.lim*1000;p.snd30=false;p.snd10=false}
     p.end=Date.now()+p.left;
-    p.tid=setInterval(function(){p.left=p.end-Date.now();if(p.left<=0){p.left=0;stopT(p);beep(p)}render()},100);
+    p.tid=setInterval(function(){p.left=p.end-Date.now();if(p.lim===60&&!p.snd30&&p.left<=30000&&p.left>0){p.snd30=true;shortBeep(880)}if(!p.snd10&&p.left<=10000&&p.left>0){p.snd10=true;shortBeep(1175)}if(p.left<=0){p.left=0;stopT(p);beep(p)}render()},100);
   }
   render();
 };
