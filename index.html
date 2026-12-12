@@ -253,7 +253,7 @@ function render(){
   else{ck.textContent=secs(p);ck.className="clock"+(warn(p)?" low":(half?" half":""))}
   Array.prototype.forEach.call(seg.children,function(b){b.className=(Number(b.getAttribute("data-s"))===p.lim)?"on":"";b.disabled=!!p.tid});
   ts.textContent=p.tid?"ストップ":((p.left>0&&p.left<p.lim*1000)?"つづける":"スタート");
-  rb.disabled=(r.tot===0);var bb=$("babybtn");bb.style.display=p.lim===60?"":"none";bb.textContent=p.baby?"幼児用モード ON（減点なし）":"高学年（減点上限なし）";bb.style.background=p.baby?"var(--accent)":"transparent";bb.style.color=p.baby?"#fff":"";
+  rb.disabled=(r.tot===0);var mb=$("modebtns");mb.style.display=p.lim===60?"grid":"none";Array.prototype.forEach.call(mb.children,function(b){var on=Number(b.getAttribute("data-mode"))===p.mode;b.style.background=on?"var(--accent)":"transparent";b.style.color=on?"#fff":""});
 }
 function shortBeep(freq){try{var C=window.AudioContext||window.webkitAudioContext,a=new C(),o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=freq||880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime);g.gain.setValueAtTime(0,a.currentTime+.3);o.start();o.stop(a.currentTime+.35)}catch(e){}}
 function beepUnused(p){
