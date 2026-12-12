@@ -334,18 +334,28 @@ $("listbtn").onclick=function(){
       var score=f.score?Number(f.score.integerValue||f.score.doubleValue||0):0;
       var prize=f.prize?f.prize.stringValue:"";
       var at=f.createdAt?f.createdAt.timestampValue:"";
-      return{score:score,prize:prize,at:at};
+      return{score:score,prize:prize,at:at,name:doc.name};
     }).sort(function(a,b){return b.score-a.score});
     var max=docs.length?docs[0].score:0;
     $("lmsg").textContent="参加者 "+docs.length+"人　・　最高得点 "+max+"点";
     $("lrows").innerHTML=docs.map(function(x,i){
       var t=x.at?new Date(x.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
-      return "<div><span>"+(i+1)+"位　"+x.score+"点（"+x.prize+"）</span><span>"+t+"</span></div>";
+      return "<div><span>"+(i+1)+"位　"+x.score+"点（"+x.prize+"） "+t+"</span><span><button type=\"button\" data-del=\""+x.name+"\" style=\"padding:2px 10px\">削除</button></span></div>";
     }).join("")||"<div><span>まだ記録がありません</span><span></span></div>";
   }).catch(function(){$("lmsg").textContent="読み込めませんでした。通信を確認してください"});
 };
 $("lclose").onclick=function(){$("lov").className="mask"};
 $("lov").onclick=function(e){if(e.target===$("lov"))$("lov").className="mask"};
+
+$("lrows").onclick=function(e){
+  var b=e.target.closest?e.target.closest("[data-del]"):null;
+  if(!b)return;
+  if(!confirm("この記録を削除しますか？"))return;
+  b.disabled=true;
+  fetch("https://firestore.googleapis.com/v1/"+b.getAttribute("data-del")+"?key="+FIREBASE_API_KEY,{method:"DELETE"})
+  .then(function(r){if(!r.ok)throw 0;loadStats();$("listbtn").onclick()})
+  .catch(function(){b.disabled=false;alert("削除できませんでした。ルールの設定を確認してください")});
+};
 
 loadStats();
 </script>
