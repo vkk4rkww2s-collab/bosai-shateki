@@ -229,7 +229,7 @@ function render(){
     var c=p.sel[i]||0;w.firstChild.setAttribute("aria-pressed",c?"true":"false");
     w.querySelector(".cnt").textContent=c?"×"+c:"";w.querySelector(".minus").style.display=c?"block":"none";
   });
-  var elapsed=p.lim*1000-p.left;var half=p.lim===60&&elapsed>=30000&&p.left>0;document.body.className=p.left<=0?"ended":"";if(half)$("hint").textContent="⚠️ 30秒経過しました";var ck=$("clock");
+  var elapsed=p.lim*1000-p.left;var half=p.lim===60&&elapsed>=30000&&p.left>0;document.body.className=p.left<=0?"ended":"";var ck=$("clock");
   if(p.left<=0){ck.textContent="終了！";ck.className="clock end"}
   else{ck.textContent=secs(p);ck.className="clock"+(warn(p)?" low":(half?" half":""))}
   Array.prototype.forEach.call(seg.children,function(b){b.className=(Number(b.getAttribute("data-s"))===p.lim)?"on":"";b.disabled=!!p.tid});
