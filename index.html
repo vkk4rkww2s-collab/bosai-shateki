@@ -276,7 +276,7 @@ function askRecord(action){
   var r=calc(P[cur]);
   if(!r.tot){action();return}
   pendingReset={action:action,result:r};
-  $("cmsg").textContent="プレイヤー"+(cur+1)+"　"+r.score+"点（"+r.nm+"）を参加者数・最高得点に記録しますか？";
+  $("cmsg").textContent="プレイヤー"+(cur+1)+"　"+r.score+"点（"+r.nm+"）を参加者として記録しますか？";
   $("cov").className="mask on";
 }
 $("cno").onclick=function(){$("cov").className="mask";if(pendingReset){var a=pendingReset.action;pendingReset=null;a()}};
