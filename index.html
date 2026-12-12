@@ -64,7 +64,7 @@ main{height:100%;max-width:560px;margin:0 auto;padding:6px 10px;display:flex;fle
 .minus{display:none;position:absolute;right:4px;bottom:4px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1rem;line-height:1;cursor:pointer;padding:0}
 .cnt{position:absolute;right:7px;top:3px;font-weight:700;font-size:.9rem;color:var(--accent);pointer-events:none}
 .hint{flex:none;margin:0;text-align:center;font-size:.7rem;color:var(--sub);min-height:1.1em}
-.bar{flex:none;display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:6px}
+.bar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .bar .show,.bar .reset{padding:11px 6px;font-size:.85rem}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px);z-index:20}
 .mask.on{display:flex}
@@ -114,7 +114,7 @@ body.ended #hint{color:#fff;font-weight:700}
 <p class="hint" id="hint">的をタップして、倒した数を記録しよう</p>
 <div class="bar">
   <button class="show" id="showres" type="button" disabled>結果を表示</button>
-  <button class="reset" id="reset" type="button">選択リセット</button>
+  <button class="reset" id="reset" type="button" style="background:var(--warn);color:#fff;border-color:var(--warn);font-weight:700">選択リセット</button>
   <button class="reset" id="rulebtn" type="button">ルール</button>
   <button class="reset" id="listbtn" type="button">参加者一覧</button>
 </div>
@@ -128,7 +128,7 @@ body.ended #hint{color:#fff;font-weight:700}
       <li>「＋4」は、避難生活にも役立つアウトドア用品のボーナスです。基本点に自動で加算されます。</li>
       <li>制限時間は、こどもは60秒、おとなは30秒です。</li>
       <li>最終得点が50点以上ならA賞、30点以上ならB賞、8点以上ならC賞です。8点未満は参加賞です。</li>
-      <li>同じ的を複数倒したときは、くり返しタップすると個数が増えます（最大9個）。「−」で1つずつ減らせます。</li>
+      <li>同じ的を複数倒したときは、くり返しタップすると個数が増えます（最大3個）。「−」で1つずつ減らせます。</li>
       <li>上のカードでプレイヤーを切り替えられます。プレイヤーは最大4人(P1〜P4)まで同時に記録できます。得点・選んだ的・タイマーはそれぞれ独立しています。</li>
     </ul>
     <div class="btns" style="grid-template-columns:1fr"><button type="button" class="pri" id="rulex">閉じる</button></div>
@@ -200,7 +200,7 @@ TARGETS.forEach(function(t,i){
   var w=document.createElement("div");w.className="w";
   var b=document.createElement("button");b.type="button";b.className="t";b.setAttribute("aria-pressed","false");
   b.innerHTML='<span class="n">'+t.name+'</span><span class="m">'+t.pts+(t.bonus?'＋'+t.bonus:'')+'点／'+t.cells+'マス</span>';
-  b.onclick=function(){var s=P[cur].sel;s[i]=Math.min(9,(s[i]||0)+1);$("hint").textContent=t.name+"：" +t.why;render()};
+  b.onclick=function(){var s=P[cur].sel;s[i]=Math.min(3,(s[i]||0)+1);$("hint").textContent=t.name+"：" +t.why;render()};
   var mb=document.createElement("button");mb.type="button";mb.className="minus";mb.textContent="−";mb.setAttribute("aria-label",t.name+"を1つ減らす");
   mb.onclick=function(){var s=P[cur].sel;if(s[i]){s[i]--;render()}};
   var cb=document.createElement("span");cb.className="cnt";
