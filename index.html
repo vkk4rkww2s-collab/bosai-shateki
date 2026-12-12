@@ -201,7 +201,7 @@ TARGETS.forEach(function(t,i){
   var w=document.createElement("div");w.className="w";
   var b=document.createElement("button");b.type="button";b.className="t";b.setAttribute("aria-pressed","false");
   b.innerHTML='<span class="n">'+t.name+'</span><span class="m">'+t.pts+(t.bonus?'＋'+t.bonus:'')+'点／'+t.cells+'マス</span>';
-  b.onclick=function(){var s=P[cur].sel;s[i]=Math.min(3,(s[i]||0)+1);$("hint").textContent=t.name+"：" +t.why;render()};
+  b.onclick=function(){var s=P[cur].sel;s[i]=Math.min(3,(s[i]||0)+1);render()};
   var mb=document.createElement("button");mb.type="button";mb.className="minus";mb.textContent="−";mb.setAttribute("aria-label",t.name+"を1つ減らす");
   mb.onclick=function(){var s=P[cur].sel;if(s[i]){s[i]--;render()}};
   var cb=document.createElement("span");cb.className="cnt";
