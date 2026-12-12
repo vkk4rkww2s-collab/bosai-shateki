@@ -109,7 +109,7 @@ body.ended #hint{color:#fff;font-weight:700}
 <section class="card srow" aria-live="polite">
   <div class="sc"><small>最終得点</small><b id="score">0</b><span>点</span><small id="raw"></small></div>
   <div class="prize" id="prize"><big id="pz">―</big></div>
-  <div><div class="meter" id="meter"></div><p class="note" id="cells"></p></div>
+  <div><div class="meter" id="meter"></div><p class="note" id="cells"></p><button type="button" id="babybtn" style="margin-top:4px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:.7rem;cursor:pointer">幼児用モード OFF（減点あり）</button></div>
 </section>
 <div class="grid" id="grid"></div>
 <p class="hint" id="stats">参加者 ―人　・　最高得点 ―点</p>
@@ -181,12 +181,12 @@ var TARGETS=[
 ];
 var CAP=10,PEN=5,MAXPEN=20,BORDER=50,BORDER_B=30,BORDER_C=8,FLOOR=BORDER_C,cur=0;
 function $(id){return document.getElementById(id)}
-function mk(){return{sel:{},lim:60,left:60000,end:0,tid:null}}
+function mk(){return{sel:{},lim:60,left:60000,end:0,tid:null,baby:false}}
 var P=[mk(),mk(),mk(),mk()];
 function calc(p){
   var r={base:0,bon:0,cells:0,tot:0,names:[]};
   TARGETS.forEach(function(t,i){var c=p.sel[i]||0;if(c){r.base+=t.pts*c;r.bon+=t.bonus*c;r.cells+=t.cells*c;r.tot+=c;r.names.push(t.name+(c>1?"×"+c:""))}});
-  r.raw=r.base+r.bon;r.over=Math.max(0,r.cells-CAP);r.pen=Math.min(MAXPEN,r.over*PEN);
+  r.raw=r.base+r.bon;r.over=Math.max(0,r.cells-CAP);r.pen=(p.baby&&p.lim===60)?0:Math.min(MAXPEN,r.over*PEN);
   r.score=Math.max(Math.min(r.raw,FLOOR),r.raw-r.pen);r.pen=r.raw-r.score;r.a=r.score>=BORDER;r.k=r.a?"a":(r.score>=BORDER_B?"b":(r.score>=BORDER_C?"c":"n"));r.nm=r.k==="n"?"参加賞":r.k.toUpperCase()+"賞";return r;
 }
 function secs(p){return p.left<=0?0:Math.ceil(p.left/1000)}
@@ -235,7 +235,7 @@ function render(){
   else{ck.textContent=secs(p);ck.className="clock"+(warn(p)?" low":(half?" half":""))}
   Array.prototype.forEach.call(seg.children,function(b){b.className=(Number(b.getAttribute("data-s"))===p.lim)?"on":"";b.disabled=!!p.tid});
   ts.textContent=p.tid?"ストップ":((p.left>0&&p.left<p.lim*1000)?"つづける":"スタート");
-  rb.disabled=(r.tot===0);
+  rb.disabled=(r.tot===0);var bb=$("babybtn");bb.style.display=p.lim===60?"":"none";bb.textContent=p.baby?"幼児用モード ON（減点なし）":"幼児用モード OFF（減点あり）";bb.style.background=p.baby?"var(--accent)":"transparent";bb.style.color=p.baby?"#fff":"";
 }
 function beep(p){
   try{var C=window.AudioContext||window.webkitAudioContext,a=new C(),t=a.currentTime;
@@ -258,6 +258,7 @@ $("treset").onclick=function(){resetT(P[cur]);render()};
 Array.prototype.forEach.call(seg.children,function(b){
   b.onclick=function(){var p=P[cur];if(p.tid){return}p.lim=Number(b.getAttribute("data-s"));resetT(p);render()};
 });
+$("babybtn").onclick=function(){P[cur].baby=!P[cur].baby;render()};
 $("reset").onclick=function(){askRecord(function(){P[cur].sel={};render()})};
 function closeAll(){ov.className="mask";rov.className="mask"}
 $("rulebtn").onclick=function(){rov.className="mask on"};
