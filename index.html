@@ -135,12 +135,12 @@ body.ended #hint{color:#fff;font-weight:700}
       <li>制限時間は、こどもは60秒、おとなは30秒です。</li>
       <li>幼児用モードは、こども用（60秒）のときに使えます。ONにすると、容量を超えても減点されません。OFFのときは通常どおり減点されます。</li>
       <li>最終得点が50点以上ならA賞、30点以上ならB賞、8点以上ならC賞です。8点未満は参加賞です。</li>
-      <li>同じ的を複数倒したときは、くり返しタップすると個数が増えます（最大3個）。「−」で1つずつ減らせます。</li>
+      <li>同じ的を複数倒したときは、くり返しタップすると個数が増えます（最大2個）。「−」で1つずつ減らせます。</li>
     </ul>
     <ul id="uilist" style="display:none">
       <li>プレイヤーは最大4人（P1〜P4）まで同時に計測できます。上のカードをタップすると切り替えられ、得点・選んだ的・タイマーはそれぞれ独立しています。</li>
       <li>タイマーは、こども60秒・おとな30秒です。残り30秒で秒数が黄色になり、</li>
-      <li>的をタップすると倒した数が増えます（最大3個）。「−」で1つずつ減らせます。</li>
+      <li>的をタップすると倒した数が増えます（最大2個）。「−」で1つずつ減らせます。</li>
       <li>「結果を表示」で結果を確認し、「この結果を記録する」で参加者として記録できます。</li>
       <li>「リセット」を押すと、記録するか確認してから選択が消えます。</li>
       <li>「参加者一覧」で、記録した参加者の順位・得点・賞を見られます。</li>
@@ -216,7 +216,7 @@ TARGETS.forEach(function(t,i){
   var w=document.createElement("div");w.className="w";
   var b=document.createElement("button");b.type="button";b.className="t";b.setAttribute("aria-pressed","false");
   b.innerHTML='<span class="n">'+t.name+'</span><span class="m">'+t.pts+(t.bonus?'＋'+t.bonus:'')+'点／'+t.cells+'マス</span>';
-  b.onclick=function(){var s=P[cur].sel;s[i]=Math.min(3,(s[i]||0)+1);render()};
+  b.onclick=function(){var s=P[cur].sel;s[i]=Math.min(2,(s[i]||0)+1);render()};
   var mb=document.createElement("button");mb.type="button";mb.className="minus";mb.textContent="−";mb.setAttribute("aria-label",t.name+"を1つ減らす");
   mb.onclick=function(){var s=P[cur].sel;if(s[i]){s[i]--;render()}};
   var cb=document.createElement("span");cb.className="cnt";
