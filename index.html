@@ -143,6 +143,13 @@ body.ended #hint{color:#fff;font-weight:700}
   </div>
 </div>
 
+<div class="mask" id="cov" role="dialog" aria-modal="true" aria-label="記録の確認">
+  <div class="sheet">
+    <h3>記録しますか？</h3>
+    <p class="items" id="cmsg"></p>
+    <div class="btns"><button type="button" id="cno">記録しない</button><button type="button" class="pri" id="cyes">記録する</button></div>
+  </div>
+</div>
 <script>
 var TARGETS=[
  {name:"✨ アルミホイル",pts:5,cells:1,bonus:4,why:"調理や食器の汚れ防止に使える"},
@@ -240,7 +247,7 @@ $("treset").onclick=function(){resetT(P[cur]);render()};
 Array.prototype.forEach.call(seg.children,function(b){
   b.onclick=function(){var p=P[cur];if(p.tid){return}p.lim=Number(b.getAttribute("data-s"));resetT(p);render()};
 });
-$("reset").onclick=function(){P[cur].sel={};render()};
+$("reset").onclick=function(){askRecord(function(){P[cur].sel={};render()})};
 function closeAll(){ov.className="mask";rov.className="mask"}
 $("rulebtn").onclick=function(){rov.className="mask on"};
 $("rulex").onclick=closeAll;
@@ -260,10 +267,30 @@ rb.onclick=function(){
   lastResult=r;recorded=false;$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
 };
 $("rclose").onclick=closeAll;
-$("ragain").onclick=function(){P[cur].sel={};resetT(P[cur]);closeAll();render()};
+$("ragain").onclick=function(){closeAll();askRecord(function(){P[cur].sel={};resetT(P[cur]);render()})};
 ov.onclick=function(e){if(e.target===ov){closeAll()}};
 rov.onclick=function(e){if(e.target===rov){closeAll()}};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeAll()}});
+var pendingReset=null;
+function askRecord(action){
+  var r=calc(P[cur]);
+  if(!r.tot){action();return}
+  pendingReset={action:action,result:r};
+  $("cmsg").textContent="プレイヤー"+(cur+1)+"　"+r.score+"点（"+r.nm+"）を参加者数・最高得点に記録しますか？";
+  $("cov").className="mask on";
+}
+$("cno").onclick=function(){$("cov").className="mask";if(pendingReset){var a=pendingReset.action;pendingReset=null;a()}};
+$("cyes").onclick=function(){
+  if(!pendingReset)return;
+  var pr=pendingReset;pendingReset=null;$("cov").className="mask";
+  lastResult=pr.result;recorded=false;
+  var btn=$("cyes");btn.disabled=true;
+  fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(pr.result.score)},prize:{stringValue:pr.result.nm},createdAt:{timestampValue:new Date().toISOString()}}})})
+  .then(function(r){if(!r.ok)throw 0;return loadStats()})
+  .catch(function(){})
+  .then(function(){btn.disabled=false;pr.action()});
+};
+
 render();
 
 // ===== Firebase設定（悠月さんのプロジェクトの値を入れる）=====
