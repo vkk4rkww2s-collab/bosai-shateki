@@ -69,6 +69,7 @@ main{height:100%;max-width:560px;margin:0 auto;padding:6px 10px;display:flex;fle
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px);z-index:20}
 .mask.on{display:flex}
 body.ended,body.ended::before{background:#b8431a}
+body.half,body.half::before{background:#f2c230}
 body.ended #hint{color:#fff;font-weight:700}
 .pl.done{background:var(--warn);border-color:var(--warn);color:#fff}
 .pl.done small,.pl.done em,.pl.done span{color:#fff}
@@ -228,7 +229,7 @@ function render(){
     var c=p.sel[i]||0;w.firstChild.setAttribute("aria-pressed",c?"true":"false");
     w.querySelector(".cnt").textContent=c?"×"+c:"";w.querySelector(".minus").style.display=c?"block":"none";
   });
-  document.body.className=p.left<=0?"ended":"";var ck=$("clock");
+  var elapsed=p.lim*1000-p.left;var half=p.lim===60&&elapsed>=30000&&p.left>0;document.body.className=p.left<=0?"ended":(half?"half":"");if(half)$("hint").textContent="⚠️ 30秒経過しました";var ck=$("clock");
   if(p.left<=0){ck.textContent="終了！";ck.className="clock end"}
   else{ck.textContent=secs(p);ck.className="clock"+(warn(p)?" low":"")}
   Array.prototype.forEach.call(seg.children,function(b){b.className=(Number(b.getAttribute("data-s"))===p.lim)?"on":"";b.disabled=!!p.tid});
