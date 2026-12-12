@@ -309,7 +309,7 @@ function askRecord(action){
   var r=calc(P[cur]);
   if(!r.tot||P[cur].recordedSig===sigOf(r)){action();return}
   pendingReset={action:action,result:r};
-  $("cmsg").textContent=r.score+"点（"+r.nm+"）のプレイヤーを参加者として記録しますか？";
+  $("cmsg").textContent=r.score+"点（"+r.nm+"）のプレイヤーを参加者として記録しますか？記録は全端末間で共有されます。";
   $("cov").className="mask on";
 }
 $("cno").onclick=function(){$("cov").className="mask";if(pendingReset){var a=pendingReset.action;pendingReset=null;a()}};
