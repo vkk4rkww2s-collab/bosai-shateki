@@ -331,13 +331,13 @@ var FIREBASE_PROJECT_ID="bousai-syateki"; // 例: bosai-shateki-xxxxx
 var FIREBASE_API_KEY="AIzaSyCG9YlKzR7Nb4P1YXbateZ1P-I0DaOevL8";    // ウェブアプリ登録時に表示されるapiKey
 var lastResult=null,recorded=false;
 function fsUrl(){return "https://firestore.googleapis.com/v1/projects/"+FIREBASE_PROJECT_ID+"/databases/(default)/documents/scores?key="+FIREBASE_API_KEY}
-function showStats(count,max){$("stats").textContent="参加者 計 "+count+"人　・　最高得点 "+max+"点"}
+function showStats(count,max,avg){$("stats").textContent="参加者 計 "+count+"人　・　最高得点 "+max+"点　・　平均得点 "+avg+"点"}
 function loadStats(){
   if(!FIREBASE_PROJECT_ID||!FIREBASE_API_KEY){return Promise.resolve(null)}
   return fetch(fsUrl()+"&pageSize=1000").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-    var docs=d.documents||[],max=0;
-    docs.forEach(function(doc){var v=doc.fields&&doc.fields.score;var s=v?Number(v.integerValue||v.doubleValue||0):0;if(s>max)max=s});
-    showStats(docs.length,max);return{count:docs.length,max:max};
+    var docs=d.documents||[],max=0,sum=0;
+    docs.forEach(function(doc){var v=doc.fields&&doc.fields.score;var s=v?Number(v.integerValue||v.doubleValue||0):0;if(s>max)max=s;sum+=s});
+    showStats(docs.length,max,docs.length?Math.round(sum/docs.length*10)/10:0);return{count:docs.length,max:max};
   }).catch(function(){return null});
 }
 $("rrecord").onclick=function(){
