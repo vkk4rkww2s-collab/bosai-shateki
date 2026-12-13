@@ -304,11 +304,12 @@ ov.onclick=function(e){if(e.target===ov){closeAll()}};
 rov.onclick=function(e){if(e.target===rov){closeAll()}};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeAll()}});
 var pendingReset=null;
+function catOf(p){return p.lim===30?"おとな":["幼児","低学年","高学年"][p.mode]}
 function sigOf(r){return r.score+"|"+r.nm+"|"+r.names.join(",")}
 function askRecord(action){
   var r=calc(P[cur]);
   if(!r.tot||P[cur].recordedSig===sigOf(r)){action();return}
-  pendingReset={action:action,result:r};
+  pendingReset={action:action,result:r,cat:catOf(P[cur])};
   $("cmsg").textContent=r.score+"点（"+r.nm+"）のプレイヤーを参加者として記録しますか？記録は全端末間で共有されます。";
   $("cov").className="mask on";
 }
@@ -318,7 +319,7 @@ $("cyes").onclick=function(){
   var pr=pendingReset;pendingReset=null;$("cov").className="mask";
   lastResult=pr.result;recorded=false;
   var btn=$("cyes");btn.disabled=true;
-  fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(pr.result.score)},prize:{stringValue:pr.result.nm},createdAt:{timestampValue:new Date().toISOString()}}})})
+  fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(pr.result.score)},prize:{stringValue:pr.result.nm},category:{stringValue:pr.cat},items:{stringValue:pr.result.names.join("、")},createdAt:{timestampValue:new Date().toISOString()}}})})
   .then(function(r){if(!r.ok)throw 0;return loadStats()})
   .catch(function(){})
   .then(function(){P[cur].recordedSig=sigOf(pr.result);btn.disabled=false;pr.action()});
@@ -345,7 +346,7 @@ $("rrecord").onclick=function(){
   var btn=$("rrecord");
   if(!FIREBASE_PROJECT_ID||!FIREBASE_API_KEY){$("rrecordmsg").textContent="記録先の設定がまだです";return}
   btn.disabled=true;btn.textContent="記録中…";
-  fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(lastResult.score)},prize:{stringValue:lastResult.nm},createdAt:{timestampValue:new Date().toISOString()}}})})
+  fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(lastResult.score)},prize:{stringValue:lastResult.nm},category:{stringValue:catOf(P[cur])},items:{stringValue:lastResult.names.join("、")},createdAt:{timestampValue:new Date().toISOString()}}})})
   .then(function(r){if(!r.ok)throw 0;return loadStats()})
   .then(function(d){recorded=true;P[cur].recordedSig=sigOf(lastResult);btn.textContent="記録しました";if(d)$("rrecordmsg").textContent="参加者 "+d.count+"人・最高得点 "+d.max+"点"})
   .catch(function(){btn.disabled=false;btn.textContent="この結果を記録する";$("rrecordmsg").textContent="記録できませんでした。通信を確認してもう一度押してください"});
@@ -358,13 +359,13 @@ $("listbtn").onclick=function(){
       var score=f.score?Number(f.score.integerValue||f.score.doubleValue||0):0;
       var prize=f.prize?f.prize.stringValue:"";
       var at=f.createdAt?f.createdAt.timestampValue:"";
-      return{score:score,prize:prize,at:at,name:doc.name};
+      return{score:score,prize:prize,at:at,name:doc.name,cat:f.category?f.category.stringValue:"",items:f.items?f.items.stringValue:""};
     }).sort(function(a,b){return b.score-a.score});
     var max=docs.length?docs[0].score:0;
     $("lmsg").textContent="参加者 "+docs.length+"人　・　最高得点 "+max+"点";
     $("lrows").innerHTML=docs.map(function(x,i){
       var t=x.at?new Date(x.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
-      return "<div><span>"+(i+1)+"位　"+x.score+"点（"+x.prize+"） "+t+"</span><span><button type=\"button\" data-del=\""+x.name+"\" style=\"padding:2px 10px\">削除</button></span></div>";
+      return "<div><span>"+(i+1)+"位　"+x.score+"点（"+x.prize+"）"+(x.cat?" "+x.cat:"")+" "+t+(x.items?"<br><small>"+x.items+"</small>":"")+"</span><span><button type=\"button\" data-del=\""+x.name+"\" style=\"padding:2px 10px\">削除</button></span></div>";
     }).join("")||"<div><span>まだ記録がありません</span><span></span></div>";
   }).catch(function(){$("lmsg").textContent="読み込めませんでした。通信を確認してください"});
 };
