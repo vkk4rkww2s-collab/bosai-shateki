@@ -362,7 +362,7 @@ $("listbtn").onclick=function(){
       return{score:score,prize:prize,at:at,name:doc.name,cat:f.category?f.category.stringValue:"",items:f.items?f.items.stringValue:""};
     }).sort(function(a,b){return b.score-a.score});
     var max=docs.length?docs[0].score:0;
-    $("lmsg").textContent="参加者 "+docs.length+"人・最高得点 "+max+"点";
+    var avg=docs.length?Math.round(docs.reduce(function(a,x){return a+x.score},0)/docs.length*10)/10:0;var pc={"A賞":0,"B賞":0,"C賞":0,"参加賞":0};docs.forEach(function(x){if(pc[x.prize]!==undefined)pc[x.prize]++});$("lmsg").textContent="参加者 "+docs.length+"人・最高得点 "+max+"点・平均得点 "+avg+"点　A賞"+pc["A賞"]+"人・B賞"+pc["B賞"]+"人・C賞"+pc["C賞"]+"人・参加賞"+pc["参加賞"]+"人";
     $("lrows").innerHTML=docs.map(function(x,i){
       var t=x.at?new Date(x.at).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
       return "<div><span>"+(i+1)+"位　"+x.score+"点（"+x.prize+"）"+(x.cat?" "+x.cat:"")+" "+t+(x.items?"<br><small>"+x.items+"</small>":"")+"</span><span><button type=\"button\" data-del=\""+x.name+"\" style=\"padding:2px 10px\">削除</button></span></div>";
