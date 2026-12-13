@@ -296,7 +296,7 @@ rb.onclick=function(){
     "<div class=\"neg\"><span>容量超過の減点</span><span>−"+r.pen+"点</span></div>"+
     "<div class=\"fin\"><span>最終得点</span><span>"+r.score+"点</span></div>";
   $("ritems").textContent="倒した的（"+r.tot+"個）: "+r.names.join("、");
-  lastResult=r;recorded=false;fetch(fsUrl()+"&pageSize=1000").then(function(x){return x.json()}).then(function(d){var docs=d.documents||[];var higher=docs.filter(function(doc){var v=doc.fields&&doc.fields.score;return Number(v?(v.integerValue||v.doubleValue||0):0)>r.score}).length;$("rrank").textContent=(higher+1)+"位（参加者 "+docs.length+"人中）"}).catch(function(){});$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
+  lastResult=r;recorded=false;$("rrank").textContent="順位を確認中…";fetch(fsUrl()+"&pageSize=1000").then(function(x){return x.json()}).then(function(d){var docs=d.documents||[];var higher=docs.filter(function(doc){var v=doc.fields&&doc.fields.score;return Number(v?(v.integerValue||v.doubleValue||0):0)>r.score}).length;$("rrank").textContent=(higher+1)+"位（記録すると参加者 "+(docs.length+1)+"人中）"}).catch(function(){$("rrank").textContent=""});$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
 };
 $("rclose").onclick=closeAll;
 $("ragain").onclick=function(){closeAll();askRecord(function(){P[cur].sel={};resetT(P[cur]);render()})};
@@ -321,8 +321,9 @@ $("cyes").onclick=function(){
   var btn=$("cyes");btn.disabled=true;
   fetch(fsUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{score:{integerValue:String(pr.result.score)},prize:{stringValue:pr.result.nm},category:{stringValue:pr.cat},items:{stringValue:pr.result.names.join("、")},createdAt:{timestampValue:new Date().toISOString()}}})})
   .then(function(r){if(!r.ok)throw 0;return loadStats()})
-  .catch(function(){})
-  .then(function(){P[cur].recordedSig=sigOf(pr.result);btn.disabled=false;pr.action()});
+  .then(function(){P[cur].recordedSig=sigOf(pr.result)})
+  .catch(function(){alert("記録できませんでした。通信を確認してください")})
+  .then(function(){btn.disabled=false;pr.action()});
 };
 
 render();
