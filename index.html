@@ -296,7 +296,7 @@ rb.onclick=function(){
     "<div class=\"neg\"><span>容量超過の減点</span><span>−"+r.pen+"点</span></div>"+
     "<div class=\"fin\"><span>最終得点</span><span>"+r.score+"点</span></div>";
   $("ritems").textContent="倒した的（"+r.tot+"個）: "+r.names.join("、");
-  lastResult=r;recorded=false;$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
+  lastResult=r;recorded=false;fetch(fsUrl()+"&pageSize=1000").then(function(x){return x.json()}).then(function(d){var docs=d.documents||[];var higher=docs.filter(function(doc){var v=doc.fields&&doc.fields.score;return Number(v?(v.integerValue||v.doubleValue||0):0)>r.score}).length;$("rrecordmsg").textContent="現在の記録では"+(higher+1)+"位です（参加者 "+docs.length+"人）"}).catch(function(){});$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
 };
 $("rclose").onclick=closeAll;
 $("ragain").onclick=function(){closeAll();askRecord(function(){P[cur].sel={};resetT(P[cur]);render()})};
