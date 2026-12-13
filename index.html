@@ -200,9 +200,9 @@ function $(id){return document.getElementById(id)}
 function mk(){return{sel:{},lim:60,left:60000,end:0,tid:null,mode:2,snd30:false,snd10:false}}
 var P=[mk(),mk(),mk(),mk()];
 function calc(p){
-  var r={base:0,bon:0,cells:0,tot:0,names:[]};
-  TARGETS.forEach(function(t,i){var c=p.sel[i]||0;if(c){r.base+=t.pts*c;r.bon+=t.bonus*c;r.cells+=t.cells*c;r.tot+=c;r.names.push(t.name+(c>1?"×"+c:""))}});
-  r.raw=r.base+r.bon;r.over=Math.max(0,r.cells-CAP);r.pen=p.lim!==60?r.over*PEN:(p.mode===0?0:(p.mode===1?Math.min(10,r.over*PEN):r.over*PEN));
+  var r={base:0,bon:0,cells:0,tot:0,names:[],kinds:0};
+  TARGETS.forEach(function(t,i){var c=p.sel[i]||0;if(c){r.kinds++;r.base+=t.pts+(c-1)*Math.floor(t.pts/2);r.bon+=t.bonus*c;r.cells+=t.cells*c;r.tot+=c;r.names.push(t.name+(c>1?"×"+c:""))}});
+  r.kind=r.kinds*3;r.raw=r.base+r.bon+r.kind;r.over=Math.max(0,r.cells-CAP);r.pen=p.lim!==60?r.over*PEN:(p.mode===0?0:(p.mode===1?Math.min(10,r.over*PEN):r.over*PEN));
   r.score=Math.max(Math.min(r.raw,FLOOR),r.raw-r.pen);r.pen=r.raw-r.score;r.a=r.score>=BORDER;r.k=r.a?"a":(r.score>=BORDER_B?"b":(r.score>=BORDER_C?"c":"n"));r.nm=r.k==="n"?"参加賞":r.k.toUpperCase()+"賞";return r;
 }
 function secs(p){return p.left<=0?0:Math.ceil(p.left/1000)}
@@ -290,7 +290,7 @@ rb.onclick=function(){
   $("rbig").innerHTML="<span>"+r.nm+"</span><b>"+r.score+"点</b>";
   $("rrows").innerHTML=
     "<div><span>基本点の合計</span><span>"+r.base+"点</span></div>"+
-    "<div><span>＋4ボーナス</span><span>＋"+r.bon+"点</span></div>"+
+    "<div><span>＋4ボーナス</span><span>＋"+r.bon+"点</span></div>"+"<div><span>種類ボーナス（"+r.kinds+"種類）</span><span>＋"+r.kind+"点</span></div>"+
     "<div><span>減点前の得点</span><span>"+r.raw+"点</span></div>"+
     "<div><span>使用マス数</span><span>"+r.cells+" / "+CAP+"マス</span></div>"+
     "<div class=\"neg\"><span>容量超過の減点</span><span>−"+r.pen+"点</span></div>"+
