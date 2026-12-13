@@ -276,7 +276,7 @@ Array.prototype.forEach.call(seg.children,function(b){
   b.onclick=function(){var p=P[cur];if(p.tid){return}p.lim=Number(b.getAttribute("data-s"));resetT(p);render()};
 });
 Array.prototype.forEach.call($("modebtns").children,function(b){b.onclick=function(){P[cur].mode=Number(b.getAttribute("data-mode"));render()}});
-$("reset").onclick=function(){askRecord(function(){P[cur].sel={};render()})};
+$("reset").onclick=function(){askRecord(function(){P[cur].sel={};resetT(P[cur]);render()})};
 function closeAll(){ov.className="mask";rov.className="mask"}
 $("rulebtn").onclick=function(){rov.className="mask on"};
 
