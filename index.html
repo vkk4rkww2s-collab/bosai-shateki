@@ -203,7 +203,7 @@ function calc(p){
   var r={base:0,bon:0,cells:0,tot:0,names:[],kinds:0};
   TARGETS.forEach(function(t,i){var c=p.sel[i]||0;if(c){r.kinds++;r.base+=t.pts+(c-1)*Math.floor(t.pts/2);r.bon+=t.bonus*c;r.cells+=t.cells*c;r.tot+=c;r.names.push(t.name+(c>1?"×"+c:""))}});
   r.kind=0;r.raw=r.base+r.bon;r.over=Math.max(0,r.cells-CAP);r.pen=p.lim!==60?r.over*PEN:(p.mode===0?0:(p.mode===1?Math.min(10,r.over*PEN):r.over*PEN));
-  r.score=Math.max(Math.min(r.raw,FLOOR),r.raw-r.pen);r.pen=r.raw-r.score;r.a=r.score>=BORDER;r.k=r.a?"a":(r.score>=BORDER_B?"b":(r.score>=BORDER_C?"c":"n"));r.nm=r.k==="n"?"参加賞":r.k.toUpperCase()+"賞";return r;
+  r.score=r.tot?Math.max(FLOOR,r.raw-r.pen):0;r.pen=r.raw-r.score;r.a=r.score>=BORDER;r.k=r.a?"a":(r.score>=BORDER_B?"b":(r.score>=BORDER_C?"c":"n"));r.nm=r.k==="n"?"参加賞":r.k.toUpperCase()+"賞";return r;
 }
 function secs(p){return p.left<=0?0:Math.ceil(p.left/1000)}
 function warn(p){return p.left<=0||(p.tid&&p.left<=10000)}
