@@ -158,7 +158,7 @@ body.ended #hint{color:#fff;font-weight:700}
     <div class="big" id="rbig"></div>
     <div class="rows" id="rrows"></div>
     <p class="items" id="ritems"></p>
-    <div class="btns" style="grid-template-columns:1fr"><button type="button" class="pri" id="rrecord">この結果を記録する</button></div><p class="items" id="rrecordmsg"></p><div class="btns"><button type="button" id="rclose">閉じる</button><button type="button" class="pri" id="ragain">もう一度あそぶ</button></div>
+    <div class="btns" style="grid-template-columns:1fr"><button type="button" class="pri" id="rrecord">この結果を記録する</button></div><p id="rrank" style="text-align:center;font-size:1.4rem;font-weight:800;margin:8px 0"></p><p class="items" id="rrecordmsg"></p><div class="btns"><button type="button" id="rclose">閉じる</button><button type="button" class="pri" id="ragain">もう一度あそぶ</button></div>
   </div>
 </div>
 
@@ -296,7 +296,7 @@ rb.onclick=function(){
     "<div class=\"neg\"><span>容量超過の減点</span><span>−"+r.pen+"点</span></div>"+
     "<div class=\"fin\"><span>最終得点</span><span>"+r.score+"点</span></div>";
   $("ritems").textContent="倒した的（"+r.tot+"個）: "+r.names.join("、");
-  lastResult=r;recorded=false;fetch(fsUrl()+"&pageSize=1000").then(function(x){return x.json()}).then(function(d){var docs=d.documents||[];var higher=docs.filter(function(doc){var v=doc.fields&&doc.fields.score;return Number(v?(v.integerValue||v.doubleValue||0):0)>r.score}).length;$("rrecordmsg").textContent="現在の記録では"+(higher+1)+"位です（参加者 "+docs.length+"人）"}).catch(function(){});$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
+  lastResult=r;recorded=false;fetch(fsUrl()+"&pageSize=1000").then(function(x){return x.json()}).then(function(d){var docs=d.documents||[];var higher=docs.filter(function(doc){var v=doc.fields&&doc.fields.score;return Number(v?(v.integerValue||v.doubleValue||0):0)>r.score}).length;$("rrank").textContent=(higher+1)+"位（参加者 "+docs.length+"人中）"}).catch(function(){});$("rrecord").disabled=false;$("rrecord").textContent="この結果を記録する";$("rrecordmsg").textContent="";ov.className="mask on";
 };
 $("rclose").onclick=closeAll;
 $("ragain").onclick=function(){closeAll();askRecord(function(){P[cur].sel={};resetT(P[cur]);render()})};
